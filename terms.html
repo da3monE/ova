@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms & Conditions | OVA • Orbital Vanguard Alliance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Anton&family=Rajdhani:wght@600;700&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; background: #0a0a0a; color: #e5e5e5; }
+        .font-display { font-family: 'Anton', 'Impact', sans-serif; letter-spacing: 1px; }
+        .font-terms { font-family: 'Rajdhani', 'Inter', sans-serif; letter-spacing: 0.5px; }
+        .text-snmCyan { color: #22c55e; }
+
+        /* Holographic animation */
+        .holo-container {
+            position: relative;
+            animation: holoIn 1.2s ease-out forwards;
+            opacity: 0;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+        @keyframes holoIn {
+            0% { opacity: 0; transform: scale(0.96) translateY(20px); filter: blur(4px); }
+            40% { opacity: 0.6; filter: blur(1px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+        }
+        .holo-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(34,197,94,0.06) 50%, transparent 100%);
+            background-size: 100% 6px;
+            animation: scan 3s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+            border: 1px solid rgba(34,197,94,0.3);
+            box-shadow: 0 0 30px rgba(34,197,94,0.1);
+        }
+        @keyframes scan {
+            0% { background-position: 0 -100%; }
+            100% { background-position: 0 200%; }
+        }
+        .holo-glitch {
+            animation: glitch 4s infinite;
+        }
+        @keyframes glitch {
+            0%, 90%, 100% { text-shadow: none; }
+            92% { text-shadow: -2px 0 #22c55e, 2px 0 #3b82f6; }
+            94% { text-shadow: 2px 0 #22c55e, -2px 0 #3b82f6; }
+            96% { text-shadow: none; }
+        }
+    </style>
+</head>
+<body class="bg-[#0a0a0a] text-white">
+    <nav class="bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800 sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="ova-website.html" class="text-2xl font-black font-display">OVA <span class="text-snmCyan">Alliance</span></a>
+            <a href="ova-website.html" class="text-sm text-snmCyan hover:text-white">← Back to Site</a>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-6 py-16 holo-container relative">
+        <div class="relative z-10">
+        <h1 class="text-5xl md:text-6xl font-black uppercase font-terms tracking-tighter mb-2 holo-glitch">Terms & Conditions</h1>
+        <p class="text-zinc-500 text-sm mb-10">Last updated: December 3, 2026</p>
+
+        <div class="space-y-8 text-sm leading-relaxed text-zinc-300">
+            <p>Please read these Terms and Conditions carefully before using the Orbital Vanguard Alliance (OVA) website or participating in any OVA programs, events, streams, or community activities.</p>
+
+            <section>
+                <h2 class="text-xl font-black uppercase font-terms text-white mb-3 holo-glitch">1. Acceptance of Terms</h2>
+                <p>By accessing or using the OVA website, you agree to be bound by these Terms and Conditions. If you do not agree, you may not use the website or participate in OVA activities.</p>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-black uppercase font-terms text-white mb-3 holo-glitch">2. Use of Website</h2>
+                <p>The content on this website is provided for general information and community purposes and is subject to change without notice.</p>
+                <p class="mt-3">You agree not to:</p>
+                <ul class="list-disc pl-6 mt-2 space-y-1">
+                    <li>Reproduce, duplicate, copy, or resell any part of our website without express written permission</li>
+                    <li>Use the website in any way that damages, disables, or impairs the website</li>
+                    <li>Attempt to gain unauthorized access to any portion of the website</li>
+                    <li>Use any automated system or software to extract data from the website</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-black uppercase font-terms text-white mb-3 holo-glitch">3. Community, Events & Programs</h2>
+                <p>Participation in OVA community events, giveaways, streams, or programs may require approval and compliance with additional rules. OVA reserves the right to accept, reject, modify, or terminate participation at any time. Members and creators must follow the terms of any platforms used (Twitch, YouTube, X, Discord, etc.) and any applicable disclosure requirements.</p>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-black uppercase font-terms text-white mb-3 holo-glitch">4. Intellectual Property</h2>
+                <p>All content on this website, including text, graphics, logos, images, and code, and the OVA / Orbital Vanguard Alliance name and marks, are owned by Those (ThoseTG) and/or Orbital Vanguard Alliance or their suppliers and are protected by applicable copyright, trademark, and other laws. You may not use them without prior written permission.</p>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-black uppercase font-terms text-white mb-3 holo-glitch">5. User Content</h2>
+                <p>By submitting content to OVA (including posts, clips, messages, or other materials), you grant OVA a non-exclusive, royalty-free, worldwide license to use, display, reproduce, and modify that content in connection with the community and website. You warrant that you own or have the necessary rights to any content you submit and that it does not violate any laws or third-party rights.</p>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-black uppercase font-terms text-white mb-3 holo-glitch">6. Third-Party Links</h2>
+                <p>The website may contain links to third-party websites or platforms. These links are provided for your convenience only. OVA has no control over and assumes no responsibility for the content, privacy policies, or practices of any third-party sites or platforms.</p>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-black uppercase font-terms text-white mb-3 holo-glitch">7. Disclaimer of Warranties</h2>
+                <p>The website and all related services are provided “as is” and “as available” without warranties of any kind, either express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, or non-infringement. OVA does not warrant that the site will be uninterrupted, error-free, or free of viruses or other harmful components.</p>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-black uppercase font-terms text-white mb-3 holo-glitch">8. Limitation of Liability</h2>
+                <p>To the fullest extent permitted by law, Those (ThoseTG), Orbital Vanguard Alliance, and their affiliates shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising out of or related to your use of the website or participation in any OVA activities.</p>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-black uppercase font-terms text-white mb-3 holo-glitch">9. Indemnification</h2>
+                <p>You agree to indemnify, defend, and hold harmless Those (ThoseTG), Orbital Vanguard Alliance, and their affiliates from and against any claims, liabilities, damages, losses, and expenses (including reasonable attorneys’ fees) arising from your use of the website or violation of these Terms.</p>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-black uppercase font-terms text-white mb-3 holo-glitch">10. Modification of Terms</h2>
+                <p>OVA reserves the right to modify these Terms and Conditions at any time. Your continued use of the website after any changes constitutes your acceptance of the updated terms.</p>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-black uppercase font-terms text-white mb-3 holo-glitch">11. Governing Law</h2>
+                <p>These Terms and Conditions are governed by the laws of the State of Florida, United States, without regard to its conflict of law principles.</p>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-black uppercase font-terms text-white mb-3 holo-glitch">12. Contact Information</h2>
+                <p>If you have any questions about these Terms and Conditions, contact Those (ThoseTG) at <a href="https://x.com/ThoseTG" class="text-snmCyan hover:underline" target="_blank">https://x.com/ThoseTG</a>.</p>
+            </section>
+
+            <p class="pt-8 border-t border-zinc-800 text-xs text-zinc-500">By using the OVA website, you acknowledge that you have read, understood, and agree to be bound by these Terms and Conditions.</p>
+        </div>
+        </div>
+    </main>
+
+    <footer class="border-t border-zinc-800 py-8 px-6 text-center text-xs uppercase tracking-widest text-zinc-500">
+        © 2026 OVA · Orbital Vanguard Alliance
+    </footer>
+</body>
+</html>
