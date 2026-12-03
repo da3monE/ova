@@ -391,7 +391,7 @@
                 m.el.classList.toggle('opacity-50', m.state === 'offline');
                 m.img.classList.toggle('ring-2', m.state === 'live');
                 m.img.classList.toggle('ring-red-500', m.state === 'live');
-                m.el.title = m.state === 'live' ? ('Live' + (m.game ? ' - ' + m.game : '')) : '';
+                m.el.title = m.state === 'live' ? ('Live' + (m.game ? ' - ' + m.game : '') + (m.title ? ' — ' + m.title : '')) : '';
                 if (m.state !== 'live') return;
                 const tag = document.createElement('span');
                 tag.className = 'tv-live-tag flex items-center gap-1.5 text-xs font-semibold shrink-0';
@@ -400,6 +400,18 @@
                 const txt = document.createElement('span');
                 txt.textContent = m.viewers ? m.viewers.toLocaleString() : 'LIVE';
                 tag.append(dot, txt);
+                if (m.game) {
+                    const game = document.createElement('span');
+                    game.className = 'text-snmCyan truncate max-w-[80px]';
+                    game.textContent = m.game;
+                    tag.appendChild(game);
+                }
+                if (m.title) {
+                    const title = document.createElement('span');
+                    title.className = 'text-snmSteel truncate max-w-[100px] text-[10px]';
+                    title.textContent = m.title;
+                    tag.appendChild(title);
+                }
                 m.el.appendChild(tag);
             }
 
