@@ -400,12 +400,6 @@
                 const txt = document.createElement('span');
                 txt.textContent = m.viewers ? m.viewers.toLocaleString() : 'LIVE';
                 tag.append(dot, txt);
-                if (m.game) {
-                    const game = document.createElement('span');
-                    game.className = 'text-snmCyan truncate max-w-[80px]';
-                    game.textContent = m.game;
-                    tag.appendChild(game);
-                }
                 m.el.appendChild(tag);
             }
 
