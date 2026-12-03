@@ -377,8 +377,8 @@
                         return;
                     }
                     m.state = 'live';
-                    m.viewers = user.stream.viewers || 0;
-                    m.game = user.stream.game || '';
+                    m.viewers = user.stream.viewersCount || user.stream.viewers || 0;
+                    m.game = (user.stream.game && user.stream.game.displayName) || user.stream.game || '';
                     m.title = user.stream.title || '';
                 } catch (e) {
                     m.state = 'unknown';
@@ -435,12 +435,13 @@
         })();
 
         // Auto-switch featured player to whoever is live (highest viewers first)
+        // Also allow clicking a member in the list to switch the player
         (function () {
             const iframe = document.getElementById('featured-iframe');
             const offline = document.getElementById('featured-offline');
-            if (!iframe || !offline) return;
+            const list = document.getElementById('tv-member-list');
+            if (!iframe || !offline || !list) return;
 
-            // Twitch requires the exact parent domain. Cover common cases.
             function getParents() {
                 const host = location.hostname || 'localhost';
                 const parents = [host];
@@ -453,22 +454,28 @@
             let current = '';
 
             function setChannel(login) {
+                if (!login || current === login) return;
+                current = login;
                 const parentParams = parents.map(p => 'parent=' + encodeURIComponent(p)).join('&');
                 iframe.src = 'https://player.twitch.tv/?channel=' + encodeURIComponent(login) + '&' + parentParams + '&muted=true';
                 iframe.classList.remove('hidden');
                 offline.classList.add('hidden');
             }
 
+            // Click a member to switch the featured player
+            list.addEventListener('click', e => {
+                const a = e.target.closest('a');
+                if (!a || !list.contains(a)) return;
+                e.preventDefault();
+                const login = a.href.split('twitch.tv/')[1].replace(/[/?#].*$/, '').toLowerCase();
+                setChannel(login);
+            });
+
             window.addEventListener('ova:live', e => {
                 const live = (e.detail.members || []).filter(m => m.state === 'live').sort((a, b) => b.viewers - a.viewers);
-                if (live.length) {
-                    const top = live[0];
-                    if (current !== top.login) {
-                        current = top.login;
-                        setChannel(top.login);
-                    }
-                } else {
-                    current = '';
+                if (live.length && !current) {
+                    setChannel(live[0].login);
+                } else if (!live.length && !current) {
                     iframe.src = '';
                     iframe.classList.add('hidden');
                     offline.classList.remove('hidden');
