@@ -296,8 +296,9 @@
                         </div>
                         <!-- Featured Stream -->
                         <div class="p-4">
-                            <div class="aspect-video bg-black rounded-lg overflow-hidden">
-                                <iframe class="w-full h-full" src="https://player.twitch.tv/?channel=globaltex&parent=localhost" allowfullscreen></iframe>
+                            <div id="featured-player" class="aspect-video bg-black rounded-lg overflow-hidden flex items-center justify-center">
+                                <div id="featured-offline" class="text-center text-snmSteel text-sm p-6">No one is live right now</div>
+                                <iframe id="featured-iframe" class="w-full h-full hidden" allowfullscreen></iframe>
                             </div>
                             <div class="mt-5">
                                 <h3 class="text-2xl font-bold">Orbital Vanguard Alliance</h3>
@@ -349,7 +350,7 @@
         (function () {
             const list = document.getElementById('tv-member-list');
             const countEl = document.getElementById('tv-live-count');
-            const REFRESH_MS = 30000;
+            const REFRESH_MS = 10000;
             const total = list.querySelectorAll('a').length;
 
             const members = Array.from(list.querySelectorAll('a')).map(a => ({
@@ -360,29 +361,25 @@
                 state: 'unknown', viewers: 0, game: '', title: ''
             }));
 
-            // Status source. Swap this one function if you move to the official Twitch API.
-            const API = 'https://decapi.me/twitch/';
-            async function get(path) {
-                const r = await fetch(API + path, { cache: 'no-store' });
+            // Status source. Uses api.ivr.fi (more reliable for live detection).
+            const API = 'https://api.ivr.fi/v2/twitch/user?login=';
+            async function getUser(login) {
+                const r = await fetch(API + encodeURIComponent(login), { cache: 'no-store' });
                 if (!r.ok) throw new Error(r.status);
-                return (await r.text()).trim();
+                const data = await r.json();
+                return Array.isArray(data) ? data[0] : data;
             }
             async function check(m) {
                 try {
-                    const up = await get('uptime/' + encodeURIComponent(m.login));
-                    if (/offline|could not be found|not found|error|invalid/i.test(up)) {
+                    const user = await getUser(m.login);
+                    if (!user || user.stream == null) {
                         m.state = 'offline'; m.viewers = 0; m.game = ''; m.title = '';
                         return;
                     }
                     m.state = 'live';
-                    const [v, g, ti] = await Promise.allSettled([
-                        get('viewercount/' + encodeURIComponent(m.login)),
-                        get('game/' + encodeURIComponent(m.login)),
-                        get('title/' + encodeURIComponent(m.login))
-                    ]);
-                    m.title = ti.status === 'fulfilled' && !/offline|error|could not be found/i.test(ti.value) ? ti.value : '';
-                    m.viewers = v.status === 'fulfilled' ? (parseInt(v.value, 10) || 0) : 0;
-                    m.game = g.status === 'fulfilled' && !/offline|error/i.test(g.value) ? g.value : '';
+                    m.viewers = user.stream.viewers || 0;
+                    m.game = user.stream.game || '';
+                    m.title = user.stream.title || '';
                 } catch (e) {
                     m.state = 'unknown';
                 }
@@ -412,6 +409,17 @@
                 busy = true;
                 await Promise.all(members.map(check));
                 members.forEach(paint);
+                // Push live members to the top of the list
+                const sorted = [...members].sort((a, b) => {
+                    const aLive = a.state === 'live' ? 1 : 0;
+                    const bLive = b.state === 'live' ? 1 : 0;
+                    if (aLive !== bLive) return bLive - aLive;
+                    if (aLive) return b.viewers - a.viewers;
+                    return 0;
+                });
+                // Clear and re-append so order is forced
+                list.innerHTML = '';
+                sorted.forEach(m => list.appendChild(m.el));
                 const live = members.filter(m => m.state === 'live').length;
                 const known = members.some(m => m.state !== 'unknown');
                 countEl.textContent = known ? live + ' live / ' + total : String(total);
@@ -424,6 +432,49 @@
             setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MS);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
             refresh();
+        })();
+
+        // Auto-switch featured player to whoever is live (highest viewers first)
+        (function () {
+            const iframe = document.getElementById('featured-iframe');
+            const offline = document.getElementById('featured-offline');
+            if (!iframe || !offline) return;
+
+            // Twitch requires the exact parent domain. Cover common cases.
+            function getParents() {
+                const host = location.hostname || 'localhost';
+                const parents = [host];
+                if (host.startsWith('www.')) parents.push(host.slice(4));
+                else parents.push('www.' + host);
+                if (host === 'localhost' || host === '127.0.0.1') parents.push('localhost');
+                return [...new Set(parents)].filter(Boolean);
+            }
+            const parents = getParents();
+            let current = '';
+
+            function setChannel(login) {
+                const parentParams = parents.map(p => 'parent=' + encodeURIComponent(p)).join('&');
+                iframe.src = 'https://player.twitch.tv/?channel=' + encodeURIComponent(login) + '&' + parentParams + '&muted=true';
+                iframe.classList.remove('hidden');
+                offline.classList.add('hidden');
+            }
+
+            window.addEventListener('ova:live', e => {
+                const live = (e.detail.members || []).filter(m => m.state === 'live').sort((a, b) => b.viewers - a.viewers);
+                if (live.length) {
+                    const top = live[0];
+                    if (current !== top.login) {
+                        current = top.login;
+                        setChannel(top.login);
+                    }
+                } else {
+                    current = '';
+                    iframe.src = '';
+                    iframe.classList.add('hidden');
+                    offline.classList.remove('hidden');
+                    offline.textContent = 'No one is live right now';
+                }
+            });
         })();
         </script>
 
