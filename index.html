@@ -511,9 +511,20 @@
                 if (!m) { box.textContent = 'All quiet in orbit. Nobody is live right now.'; return; }
                 const a = document.createElement('a'); a.href = m.url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'block text-white';
                 const n = document.createElement('div'); n.className = 'font-bold'; n.textContent = m.name + ' \u00b7 ' + (m.viewers ? fmt(m.viewers) + ' watching' : 'LIVE');
+                const gRow = document.createElement('div'); gRow.className = 'flex items-center gap-1.5';
+                if (m.game) {
+                    const box = document.createElement('img');
+                    const gameSlug = m.game.replace(/\s+/g, '%20');
+                    box.src = 'https://static-cdn.jtvnw.net/ttv-boxart/' + gameSlug + '-52x72.jpg';
+                    box.alt = '';
+                    box.className = 'w-4 h-6 object-cover rounded shrink-0';
+                    box.onerror = () => { box.style.display = 'none'; };
+                    gRow.appendChild(box);
+                }
                 const g = document.createElement('div'); g.className = 'text-xs text-snmCyan'; g.textContent = m.game || '';
+                gRow.appendChild(g);
                 const t = document.createElement('div'); t.className = 'text-xs text-snmSteel mt-1 break-words'; t.textContent = m.title || '';
-                a.append(n, g, t); box.replaceChildren(a);
+                a.append(n, gRow, t); box.replaceChildren(a);
             }
             function row(m) {
                 const a = document.createElement('a'); a.href = m.url; a.target = '_blank'; a.rel = 'noopener';
@@ -525,8 +536,19 @@
                 const nm = document.createElement('span'); nm.className = 'truncate'; nm.textContent = m.name;
                 const v = document.createElement('span'); v.className = 'text-xs font-semibold shrink-0'; v.textContent = m.viewers ? fmt(m.viewers) : 'LIVE';
                 n.append(nm, v);
+                const gRow = document.createElement('div'); gRow.className = 'flex items-center gap-1.5 mt-0.5';
+                if (m.game) {
+                    const box = document.createElement('img');
+                    const gameSlug = m.game.replace(/\s+/g, '%20');
+                    box.src = 'https://static-cdn.jtvnw.net/ttv-boxart/' + gameSlug + '-52x72.jpg';
+                    box.alt = '';
+                    box.className = 'w-5 h-7 object-cover rounded shrink-0';
+                    box.onerror = () => { box.style.display = 'none'; };
+                    gRow.appendChild(box);
+                }
                 const g = document.createElement('div'); g.className = 'truncate text-xs text-snmCyan'; g.textContent = m.game || '';
-                mid.append(n, g); if (m.title) mid.appendChild(ticker(m.title));
+                gRow.appendChild(g);
+                mid.append(n, gRow); if (m.title) mid.appendChild(ticker(m.title));
                 a.append(img, mid); return a;
             }
             function updateRadar() {
@@ -673,6 +695,22 @@
         document.getElementById('menu-btn').onclick = () => panel.classList.remove('hidden');
         document.getElementById('menu-close').onclick = () => panel.classList.add('hidden');
         document.querySelectorAll('.mobile-link').forEach(a => a.onclick = () => panel.classList.add('hidden'));
+    </script>
+    <script>
+        // Basic source deterrents (does not truly hide code — browsers always download it)
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            if (
+                (e.ctrlKey || e.metaKey) && (
+                    e.key === 'u' || e.key === 'U' ||           // View source
+                    e.key === 's' || e.key === 'S' ||           // Save
+                    (e.shiftKey && (e.key === 'i' || e.key === 'I' || e.key === 'j' || e.key === 'J' || e.key === 'c' || e.key === 'C'))
+                ) ||
+                e.key === 'F12'
+            ) {
+                e.preventDefault();
+            }
+        });
     </script>
 </body>
 </html>
