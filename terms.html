@@ -143,5 +143,22 @@
     <footer class="border-t border-zinc-800 py-8 px-6 text-center text-xs uppercase tracking-widest text-zinc-500">
         © 2026 OVA · Orbital Vanguard Alliance
     </footer>
+
+    <script>
+        // Basic source deterrents (does not truly hide code — browsers always download it)
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            if (
+                (e.ctrlKey || e.metaKey) && (
+                    e.key === 'u' || e.key === 'U' ||           // View source
+                    e.key === 's' || e.key === 'S' ||           // Save
+                    (e.shiftKey && (e.key === 'i' || e.key === 'I' || e.key === 'j' || e.key === 'J' || e.key === 'c' || e.key === 'C'))
+                ) ||
+                e.key === 'F12'
+            ) {
+                e.preventDefault();
+            }
+        });
+    </script>
 </body>
 </html>
