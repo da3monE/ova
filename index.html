@@ -406,12 +406,6 @@
                     game.textContent = m.game;
                     tag.appendChild(game);
                 }
-                if (m.title) {
-                    const title = document.createElement('span');
-                    title.className = 'text-snmSteel truncate max-w-[100px] text-[10px]';
-                    title.textContent = m.title;
-                    tag.appendChild(title);
-                }
                 m.el.appendChild(tag);
             }
 
