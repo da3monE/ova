@@ -123,7 +123,6 @@ For permission: https://x.com/ThoseTG
             <a href="#team" class="mobile-link py-3 text-3xl font-black uppercase italic">Team</a>
             <a href="#tv" class="mobile-link py-3 text-3xl font-black uppercase italic">OVA TV</a>
             <a href="#cases" class="mobile-link py-3 text-3xl font-black uppercase italic">Events</a>
-            <a href="hub.html" class="mobile-link py-3 text-3xl font-black uppercase italic">Gaming Hub</a>
             <a href="#contact" class="mobile-link py-3 text-3xl font-black uppercase italic">Contact</a>
         </div>
     </div>
@@ -429,15 +428,19 @@ For permission: https://x.com/ThoseTG
                 if (old) old.remove();
                 m.el.classList.toggle('opacity-50', m.state === 'offline');
                 m.img.classList.toggle('ring-2', m.state === 'live');
-                m.img.classList.toggle('ring-red-500', m.state === 'live');
+                m.img.classList.toggle('ring-red-500', m.state === 'live' && !m.collab);
+                m.img.classList.toggle('ring-[#11a5c9]', m.state === 'live' && m.collab);
+                // Name color
+                m.nameEl.style.color = (m.state === 'live' && m.collab) ? '#11a5c9' : '';
                 m.el.title = m.state === 'live' ? ('Live' + (m.game ? ' - ' + m.game : '') + (m.title ? ' — ' + m.title : '')) : '';
                 if (m.state !== 'live') return;
                 const tag = document.createElement('span');
                 tag.className = 'tv-live-tag flex items-center gap-1.5 text-xs font-semibold shrink-0';
                 const dot = document.createElement('span');
-                dot.className = 'w-2 h-2 rounded-full bg-red-500 animate-pulse';
+                dot.className = 'w-2 h-2 rounded-full animate-pulse ' + (m.collab ? 'bg-[#11a5c9]' : 'bg-red-500');
                 const txt = document.createElement('span');
                 txt.textContent = m.viewers ? m.viewers.toLocaleString() : 'LIVE';
+                txt.style.color = m.collab ? '#11a5c9' : '';
                 tag.append(dot, txt);
                 m.el.appendChild(tag);
             }
@@ -447,11 +450,11 @@ For permission: https://x.com/ThoseTG
                 list.querySelectorAll('.collab-bracket').forEach(el => el.remove());
                 list.style.position = 'relative';
 
-                // Group consecutive live members by game (case-insensitive)
+                // Group consecutive collab members by game+title
                 const groups = [];
                 let current = null;
                 sorted.forEach((m, i) => {
-                    if (m.state !== 'live' || !m.game || !m.title) { current = null; return; }
+                    if (!m.collab) { current = null; return; }
                     const key = (m.game + '|' + m.title).trim().toLowerCase();
                     if (current && current.key === key) {
                         current.indices.push(i);
@@ -486,6 +489,40 @@ For permission: https://x.com/ThoseTG
                         z-index: 5;
                     `;
                     list.appendChild(bracket);
+
+                    // Horizontal line + label
+                    const mid = top + height / 2;
+                    const line = document.createElement('div');
+                    line.className = 'collab-bracket';
+                    line.style.cssText = `
+                        position: absolute;
+                        left: 14px;
+                        top: ${mid - 1}px;
+                        width: 28px;
+                        height: 2px;
+                        background: #11a5c9;
+                        pointer-events: none;
+                        z-index: 5;
+                    `;
+                    list.appendChild(line);
+
+                    const label = document.createElement('div');
+                    label.className = 'collab-bracket';
+                    label.style.cssText = `
+                        position: absolute;
+                        left: 46px;
+                        top: ${mid - 10}px;
+                        font-size: 10px;
+                        font-weight: 600;
+                        color: #11a5c9;
+                        text-transform: uppercase;
+                        letter-spacing: 0.5px;
+                        pointer-events: none;
+                        z-index: 5;
+                        white-space: nowrap;
+                    `;
+                    label.textContent = 'Collab Stream';
+                    list.appendChild(label);
                 });
             }
 
@@ -495,11 +532,34 @@ For permission: https://x.com/ThoseTG
                 busy = true;
                 await Promise.all(members.map(check));
                 members.forEach(paint);
-                // Push live members to the top of the list
+                // Build collab groups by game+title (independent of viewer count)
+                const collabKeys = {};
+                members.forEach(m => {
+                    m.collab = false;
+                    if (m.state === 'live' && m.game && m.title) {
+                        const key = (m.game + '|' + m.title).trim().toLowerCase();
+                        (collabKeys[key] = collabKeys[key] || []).push(m);
+                    }
+                });
+                Object.values(collabKeys).forEach(group => {
+                    if (group.length >= 2) group.forEach(m => m.collab = true);
+                });
+                // Sort: collab groups stay together (by group max viewers), then others by viewers
                 const sorted = [...members].sort((a, b) => {
                     const aLive = a.state === 'live' ? 1 : 0;
                     const bLive = b.state === 'live' ? 1 : 0;
                     if (aLive !== bLive) return bLive - aLive;
+                    if (a.collab && b.collab) {
+                        const aKey = (a.game + '|' + a.title).trim().toLowerCase();
+                        const bKey = (b.game + '|' + b.title).trim().toLowerCase();
+                        if (aKey !== bKey) {
+                            const aMax = Math.max(...collabKeys[aKey].map(x => x.viewers));
+                            const bMax = Math.max(...collabKeys[bKey].map(x => x.viewers));
+                            return bMax - aMax;
+                        }
+                        return b.viewers - a.viewers;
+                    }
+                    if (a.collab !== b.collab) return b.collab - a.collab;
                     if (aLive) return b.viewers - a.viewers;
                     return 0;
                 });
@@ -507,7 +567,7 @@ For permission: https://x.com/ThoseTG
                 list.innerHTML = '';
                 sorted.forEach(m => list.appendChild(m.el));
 
-                // Blue collab brackets: group live members by game (or title)
+                // Blue collab brackets
                 drawCollabBrackets(list, sorted);
 
                 const live = members.filter(m => m.state === 'live').length;
@@ -683,47 +743,6 @@ For permission: https://x.com/ThoseTG
             loadFollowers();
             setInterval(() => { if (!document.hidden) loadFollowers(); }, 300000);
         })();
-        </script>
-
-        <section id="hub-preview" class="py-20 px-6 bg-[#050505]">
-            <div class="max-w-6xl mx-auto">
-                <div class="flex items-end justify-between mb-8">
-                    <div>
-                        <div class="text-xs font-bold uppercase tracking-[0.3em] text-snmCyan">Community</div>
-                        <h2 class="text-4xl md:text-5xl font-black uppercase font-display mt-1">Gaming Hub</h2>
-                    </div>
-                    <a href="hub.html" class="text-sm text-snmCyan hover:text-white">View all →</a>
-                </div>
-                <div id="hub-posts" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-                <div id="hub-empty" class="text-snmSteel text-sm">No games posted yet. <a href="hub.html" class="text-snmCyan hover:underline">Be the first</a>.</div>
-            </div>
-        </section>
-        <script>
-            (function(){
-                const KEY = 'ova_hub_posts';
-                function load(){ try { return JSON.parse(localStorage.getItem(KEY)||'[]'); } catch { return []; } }
-                function embed(link){
-                    try {
-                        const u = new URL(link);
-                        const h = u.hostname.replace(/^(www\.|m\.)/,'');
-                        let id, m;
-                        if (h==='youtu.be') id = u.pathname.slice(1,12);
-                        else if (h==='youtube.com'){ if(u.pathname==='/watch') id=(u.searchParams.get('v')||'').slice(0,11); else if((m=/^\/(shorts|embed)\/([\w-]{11})/.exec(u.pathname))) id=m[2]; }
-                        if (id && /^[\w-]{11}$/.test(id)) return 'https://www.youtube-nocookie.com/embed/'+id;
-                    } catch{}
-                    return null;
-                }
-                const posts = load().sort((a,b)=>b.created_at-a.created_at).slice(0,6);
-                const box = document.getElementById('hub-posts');
-                const empty = document.getElementById('hub-empty');
-                if (!posts.length){ empty.classList.remove('hidden'); return; }
-                empty.classList.add('hidden');
-                box.innerHTML = posts.map(p=>{
-                    const src = embed(p.link);
-                    const vid = src ? `<div class="aspect-video bg-black"><iframe src="${src}" class="w-full h-full" loading="lazy" allowfullscreen></iframe></div>` : '';
-                    return `<article class="bg-[#0a0a0a] border border-white/10 overflow-hidden">${vid}<div class="p-4"><div class="text-[10px] tracking-widest text-snmCyan uppercase">by ${p.name}</div><h3 class="text-xl font-black font-display mt-1">${p.game}</h3><p class="text-snmSteel text-sm mt-2 line-clamp-3">${p.body}</p></div></article>`;
-                }).join('');
-            })();
         </script>
 
         <section id="contact" class="py-24 px-6">
