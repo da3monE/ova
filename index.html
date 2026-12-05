@@ -315,7 +315,7 @@ For permission: https://x.com/ThoseTG
                                 <span class="font-bold">Team Members</span>
                                 <span id="tv-live-count" class="text-snmSteel">14</span>
                             </div>
-                            <div id="tv-member-list" class="max-h-[480px] overflow-y-auto overflow-x-visible relative">
+                            <div id="tv-member-list" class="max-h-[480px] overflow-y-auto relative" style="padding-left: 70px;">
                                 <a href="https://www.twitch.tv/edboy_97" target="_blank" class="flex items-center gap-3 px-4 py-3 hover:bg-white/5 text-sm border-b border-white/5"><img src="https://pbs.twimg.com/profile_images/2119339407085903872/9ZTt9j-U.jpg" class="w-8 h-8 rounded-full object-cover" alt=""><span class="flex-1">Edboy_97</span></a>
                                 <a href="https://www.twitch.tv/Kirkocain" target="_blank" class="flex items-center gap-3 px-4 py-3 hover:bg-white/5 text-sm border-b border-white/5"><img src="https://pbs.twimg.com/profile_images/927937716234354688/ndbPrd4l.jpg" class="w-8 h-8 rounded-full object-cover" alt=""><span class="flex-1">Kirkocain</span></a>
                                 <a href="https://www.twitch.tv/globaltex" target="_blank" class="flex items-center gap-3 px-4 py-3 hover:bg-white/5 text-sm border-b border-white/5"><img src="https://pbs.twimg.com/profile_images/2122419208004755456/nZ26T7yh.jpg" class="w-8 h-8 rounded-full object-cover" alt=""><span class="flex-1">Globaltex</span></a>
@@ -477,7 +477,7 @@ For permission: https://x.com/ThoseTG
                     bracket.className = 'collab-bracket';
                     bracket.style.cssText = `
                         position: absolute;
-                        left: 4px;
+                        left: 56px;
                         top: ${top}px;
                         height: ${height}px;
                         width: 10px;
@@ -490,15 +490,15 @@ For permission: https://x.com/ThoseTG
                     `;
                     list.appendChild(bracket);
 
-                    // Line + label to the left of the bracket
+                    // Line + label to the left of the bracket (inside padded area)
                     const mid = top + height / 2;
                     const line = document.createElement('div');
                     line.className = 'collab-bracket';
                     line.style.cssText = `
                         position: absolute;
-                        left: -20px;
+                        left: 50px;
                         top: ${mid - 1}px;
-                        width: 20px;
+                        width: 16px;
                         height: 2px;
                         background: #11a5c9;
                         pointer-events: none;
@@ -510,19 +510,20 @@ For permission: https://x.com/ThoseTG
                     label.className = 'collab-bracket';
                     label.style.cssText = `
                         position: absolute;
-                        left: -90px;
-                        top: ${mid - 8}px;
-                        font-size: 9px;
+                        left: 0px;
+                        top: ${mid - 7}px;
+                        width: 48px;
+                        font-size: 8px;
                         font-weight: 600;
                         color: #11a5c9;
                         text-transform: uppercase;
-                        letter-spacing: 0.5px;
+                        letter-spacing: 0.3px;
                         pointer-events: none;
                         z-index: 5;
                         white-space: nowrap;
                         text-align: right;
                     `;
-                    label.textContent = 'Collab Stream';
+                    label.textContent = 'Collab';
                     list.appendChild(label);
                 });
             }
