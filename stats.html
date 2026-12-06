@@ -118,8 +118,21 @@
             } catch { return null; }
         }
 
+        function render(){
+            const results = TEAM.map(m => ({
+                m,
+                user: cache[m.login]?.user || null,
+                yt: cache[m.login]?.yt || null,
+                tt: cache[m.login]?.tt || null
+            }));
+            results.sort((a,b) => (b.user?.followers||0) - (a.user?.followers||0));
+            grid.innerHTML = results.map(({m, user, yt, tt}) => card(m, user, yt, tt)).join('');
+        }
+
         async function load(){
-            const results = await Promise.all(TEAM.map(async m => {
+            // Show cards immediately with whatever we already have
+            render();
+            await Promise.all(TEAM.map(async m => {
                 let user = cache[m.login]?.user || null;
                 let yt = cache[m.login]?.yt || null;
                 let tt = cache[m.login]?.tt || null;
@@ -141,10 +154,9 @@
                 const freshYt = await getYtStats(m.yt);
                 if (freshYt) yt = freshYt;
                 cache[m.login] = { user, yt, tt };
-                return { m, user, yt, tt };
             }));
-            results.sort((a,b) => (b.user?.followers||0) - (a.user?.followers||0));
-            grid.innerHTML = results.map(({m, user, yt, tt}) => card(m, user, yt, tt)).join('');
+            // Update the cards in place once the new data is in
+            render();
         }
         load();
         setInterval(() => { if (!document.hidden) load(); }, 60000);
