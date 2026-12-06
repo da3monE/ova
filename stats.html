@@ -241,20 +241,37 @@
             const freshYt = await getYtStats(m.yt);
             if (freshYt) yt = freshYt;
             cache[m.login] = { user, yt, tt };
-            render();
         }
 
         async function load(){
-            // Show cards immediately with whatever we already have
+            // Show cards once with whatever we already have
             render();
             // Space requests out so they do not all fail at once
+            const jobs = [];
             for (const m of TEAM) {
-                loadOne(m);
+                jobs.push(loadOne(m));
                 await new Promise(res => setTimeout(res, 180));
             }
+            await Promise.all(jobs);
+            // One single update when everything is ready
+            render();
         }
         load();
         setInterval(() => { if (!document.hidden) load(); }, 60000);
+
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            if (
+                (e.ctrlKey || e.metaKey) && (
+                    e.key === 'u' || e.key === 'U' ||
+                    e.key === 's' || e.key === 'S' ||
+                    (e.shiftKey && (e.key === 'i' || e.key === 'I' || e.key === 'j' || e.key === 'J' || e.key === 'c' || e.key === 'C'))
+                ) ||
+                e.key === 'F12'
+            ) {
+                e.preventDefault();
+            }
+        });
     </script>
 </body>
 </html>
