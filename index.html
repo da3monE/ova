@@ -315,7 +315,7 @@ For permission: https://x.com/ThoseTG
                                 <span class="font-bold">Team Members</span>
                                 <span id="tv-live-count" class="text-snmSteel">14</span>
                             </div>
-                            <div id="tv-member-list" class="max-h-[480px] overflow-y-auto relative" style="padding-left: 70px;">
+                            <div id="tv-member-list" class="max-h-[480px] overflow-y-auto">
                                 <a href="https://www.twitch.tv/edboy_97" target="_blank" class="flex items-center gap-3 px-4 py-3 hover:bg-white/5 text-sm border-b border-white/5"><img src="https://pbs.twimg.com/profile_images/2119339407085903872/9ZTt9j-U.jpg" class="w-8 h-8 rounded-full object-cover" alt=""><span class="flex-1">Edboy_97</span></a>
                                 <a href="https://www.twitch.tv/Kirkocain" target="_blank" class="flex items-center gap-3 px-4 py-3 hover:bg-white/5 text-sm border-b border-white/5"><img src="https://pbs.twimg.com/profile_images/927937716234354688/ndbPrd4l.jpg" class="w-8 h-8 rounded-full object-cover" alt=""><span class="flex-1">Kirkocain</span></a>
                                 <a href="https://www.twitch.tv/globaltex" target="_blank" class="flex items-center gap-3 px-4 py-3 hover:bg-white/5 text-sm border-b border-white/5"><img src="https://pbs.twimg.com/profile_images/2122419208004755456/nZ26T7yh.jpg" class="w-8 h-8 rounded-full object-cover" alt=""><span class="flex-1">Globaltex</span></a>
@@ -428,105 +428,145 @@ For permission: https://x.com/ThoseTG
                 if (old) old.remove();
                 m.el.classList.toggle('opacity-50', m.state === 'offline');
                 m.img.classList.toggle('ring-2', m.state === 'live');
-                m.img.classList.toggle('ring-red-500', m.state === 'live' && !m.collab);
-                m.img.classList.toggle('ring-[#11a5c9]', m.state === 'live' && m.collab);
-                // Name color
-                m.nameEl.style.color = (m.state === 'live' && m.collab) ? '#11a5c9' : '';
+                m.img.classList.toggle('ring-red-500', m.state === 'live');
                 m.el.title = m.state === 'live' ? ('Live' + (m.game ? ' - ' + m.game : '') + (m.title ? ' — ' + m.title : '')) : '';
                 if (m.state !== 'live') return;
                 const tag = document.createElement('span');
                 tag.className = 'tv-live-tag flex items-center gap-1.5 text-xs font-semibold shrink-0';
                 const dot = document.createElement('span');
-                dot.className = 'w-2 h-2 rounded-full animate-pulse ' + (m.collab ? 'bg-[#11a5c9]' : 'bg-red-500');
+                dot.className = 'w-2 h-2 rounded-full bg-red-500 animate-pulse';
                 const txt = document.createElement('span');
                 txt.textContent = m.viewers ? m.viewers.toLocaleString() : 'LIVE';
-                txt.style.color = m.collab ? '#11a5c9' : '';
                 tag.append(dot, txt);
                 m.el.appendChild(tag);
             }
 
-            function drawCollabBrackets(list, sorted) {
-                // Remove old brackets
-                list.querySelectorAll('.collab-bracket').forEach(el => el.remove());
-                list.style.position = 'relative';
+            // ---- Collab detection: groups members who are streaming together and draws a bracket around them ----
+            // Manual overrides (use lowercase Twitch names): force a group to show as a collab, or block a wrong guess.
+            const COLLAB_FORCE = [];   // e.g. [['thosetg', 'planoplaysgames']]
+            const COLLAB_BLOCK = [];   // e.g. [['thosetg', 'husni_ow']]
+            const EDGE_TTL = 10 * 60 * 1000;   // a chat sighting counts for 10 minutes
+            const byLogin = {}; members.forEach(m => { byLogin[m.login] = m; });
+            const idToLogin = {}, guestNames = {}, edges = {}, guestLinks = {};
+            const pairKey = (a, b) => [a, b].sort().join('|');
+            const blocked = (a, b) => COLLAB_BLOCK.some(p => pairKey(p[0], p[1]) === pairKey(a, b));
+            window.OVA_COLLAB = { edges: edges, guestLinks: guestLinks, idToLogin: idToLogin };
 
-                // Group consecutive collab members by game+title
-                const groups = [];
-                let current = null;
-                sorted.forEach((m, i) => {
-                    if (!m.collab) { current = null; return; }
-                    const key = (m.game + '|' + m.title).trim().toLowerCase();
-                    if (current && current.key === key) {
-                        current.indices.push(i);
-                    } else {
-                        current = { key, indices: [i] };
-                        groups.push(current);
-                    }
-                });
+            const css = document.createElement('style');
+            css.textContent = '.tv-collab{position:relative;margin:8px 8px 8px 14px}' +
+                '.tv-collab::before{content:"";position:absolute;left:-8px;top:0;bottom:0;width:10px;border:2px solid #22c55e;border-right:0;border-radius:8px 0 0 8px;pointer-events:none}' +
+                '.tv-collab.likely::before{border-style:dashed;border-color:#eab308}' +
+                '.tv-collab-label{font-size:11px;font-weight:600;padding:2px 12px 0 10px;color:#4ade80;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+                '.tv-collab.likely .tv-collab-label{color:#facc15}';
+            document.head.appendChild(css);
 
-                groups.filter(g => g.indices.length >= 2).forEach(g => {
-                    const first = list.children[g.indices[0]];
-                    const last = list.children[g.indices[g.indices.length - 1]];
-                    if (!first || !last) return;
+            let renderTimer = null;
+            function scheduleRender() { if (renderTimer) return; renderTimer = setTimeout(() => { renderTimer = null; renderList(); }, 800); }
 
-                    const top = first.offsetTop;
-                    const bottom = last.offsetTop + last.offsetHeight;
-                    const height = bottom - top;
-
-                    const bracket = document.createElement('div');
-                    bracket.className = 'collab-bracket';
-                    bracket.style.cssText = `
-                        position: absolute;
-                        left: 56px;
-                        top: ${top}px;
-                        height: ${height}px;
-                        width: 10px;
-                        border-left: 2px solid #11a5c9;
-                        border-top: 2px solid #11a5c9;
-                        border-bottom: 2px solid #11a5c9;
-                        border-radius: 4px 0 0 4px;
-                        pointer-events: none;
-                        z-index: 5;
-                    `;
-                    list.appendChild(bracket);
-
-                    // Line + label to the left of the bracket (inside padded area)
-                    const mid = top + height / 2;
-                    const line = document.createElement('div');
-                    line.className = 'collab-bracket';
-                    line.style.cssText = `
-                        position: absolute;
-                        left: 50px;
-                        top: ${mid - 1}px;
-                        width: 16px;
-                        height: 2px;
-                        background: #11a5c9;
-                        pointer-events: none;
-                        z-index: 5;
-                    `;
-                    list.appendChild(line);
-
-                    const label = document.createElement('div');
-                    label.className = 'collab-bracket';
-                    label.style.cssText = `
-                        position: absolute;
-                        left: 0px;
-                        top: ${mid - 7}px;
-                        width: 48px;
-                        font-size: 8px;
-                        font-weight: 600;
-                        color: #11a5c9;
-                        text-transform: uppercase;
-                        letter-spacing: 0.3px;
-                        pointer-events: none;
-                        z-index: 5;
-                        white-space: nowrap;
-                        text-align: right;
-                    `;
-                    label.textContent = 'Collab';
-                    list.appendChild(label);
-                });
+            async function resolveGuest(id) {
+                if (id in guestNames) return;
+                guestNames[id] = null;
+                try {
+                    const r = await fetch('https://api.ivr.fi/v2/twitch/user?id=' + encodeURIComponent(id), { cache: 'no-store' });
+                    const d = await r.json(); const u = Array.isArray(d) ? d[0] : d;
+                    if (u) guestNames[id] = u.displayName || u.login || null;
+                } catch (e) {}
+                scheduleRender();
             }
+            // A message in room A that was sent from room B's chat means A and B are in a Shared Chat session.
+            function addLink(roomId, srcId) {
+                const a = idToLogin[roomId]; if (!a || !byLogin[a]) return;
+                const b = idToLogin[srcId];
+                if (b && byLogin[b]) { if (b !== a && !blocked(a, b)) edges[pairKey(a, b)] = { t: Date.now(), a: a, b: b }; }
+                else if (!b) {
+                    if (Object.keys(idToLogin).length < members.length) return;   // still learning room ids
+                    (guestLinks[a] = guestLinks[a] || {})[srcId] = Date.now(); resolveGuest(srcId);
+                }
+                scheduleRender();
+            }
+            function handleLine(line) {
+                const m = /^(?:@(\S+) )?(?::(\S+) )?([A-Z0-9]+)(?: (#\S+))?/.exec(line); if (!m) return;
+                const cmd = m[3]; if (cmd !== 'PRIVMSG' && cmd !== 'ROOMSTATE' && cmd !== 'USERNOTICE') return;
+                const tags = {}; (m[1] || '').split(';').forEach(kv => { const i = kv.indexOf('='); if (i > 0) tags[kv.slice(0, i)] = kv.slice(i + 1); });
+                const chan = (m[4] || '').slice(1).toLowerCase();
+                if (tags['room-id'] && byLogin[chan]) idToLogin[tags['room-id']] = chan;
+                if (cmd !== 'ROOMSTATE' && tags['room-id'] && tags['source-room-id'] && tags['room-id'] !== tags['source-room-id']) addLink(tags['room-id'], tags['source-room-id']);
+            }
+            let chatDelay = 2000;
+            function connectChat() {
+                let ws; try { ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443'); } catch (e) { return; }
+                ws.onopen = () => {
+                    chatDelay = 2000;
+                    ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
+                    ws.send('PASS SCHMOOPIIE'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000)));
+                    const names = members.map(m => '#' + m.login);
+                    for (let i = 0; i < names.length; i += 10) ws.send('JOIN ' + names.slice(i, i + 10).join(','));   // read-only, no login needed
+                };
+                ws.onmessage = ev => String(ev.data).split('\r\n').forEach(line => {
+                    if (!line) return;
+                    if (line.indexOf('PING') === 0) { ws.send('PONG :tmi.twitch.tv'); return; }
+                    handleLine(line);
+                });
+                ws.onclose = () => { setTimeout(connectChat, chatDelay); chatDelay = Math.min(chatDelay * 2, 60000); };
+            }
+
+            const STOP = new Set(['the', 'and', 'with', 'for', 'live', 'stream', 'streaming', 'playing', 'new', 'day', 'part', 'come', 'hang', 'out', 'chill', 'vibes']);
+            const tokens = t => new Set(((t || '').toLowerCase().match(/[a-z0-9']{3,}/g) || []).filter(w => !STOP.has(w)));
+            function sameStory(a, b) {   // best guess: same game AND (similar title OR one title names the other streamer)
+                if (!a.game || a.game.toLowerCase() !== b.game.toLowerCase()) return false;
+                const ta = tokens(a.title), tb = tokens(b.title); let shared = 0; ta.forEach(w => { if (tb.has(w)) shared++; });
+                const union = ta.size + tb.size - shared;
+                if ((a.title || '').trim() && (a.title || '').trim().toLowerCase() === (b.title || '').trim().toLowerCase()) return true;
+                if (shared >= 2 && union && shared / union >= 0.5) return true;
+                const names = x => [x.login, x.nameEl.textContent.trim().toLowerCase()].filter(n => n.length >= 4);
+                const mentions = (t, x) => names(x).some(n => new RegExp('(^|[^a-z0-9_])' + n.replace(/[^a-z0-9_]/g, '') + '([^a-z0-9_]|$)').test((t || '').toLowerCase()));
+                return mentions(a.title, b) || mentions(b.title, a);
+            }
+            function computeGroups() {
+                const now = Date.now(), live = members.filter(m => m.state === 'live'), liveSet = new Set(live.map(m => m.login));
+                const parent = {}; live.forEach(m => { parent[m.login] = m.login; });
+                const find = x => parent[x] === x ? x : (parent[x] = find(parent[x]));
+                const union = (a, b) => { parent[find(a)] = find(b); };
+                const sure = new Set();
+                Object.keys(edges).forEach(k => { const e = edges[k]; if (now - e.t < EDGE_TTL && liveSet.has(e.a) && liveSet.has(e.b)) { union(e.a, e.b); sure.add(e.a); sure.add(e.b); } });
+                COLLAB_FORCE.forEach(g => { const l = g.filter(x => liveSet.has(x)); l.forEach((x, i) => { if (i) union(l[0], x); }); if (l.length > 1) l.forEach(x => sure.add(x)); });
+                for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+                    if (!blocked(live[i].login, live[j].login) && sameStory(live[i], live[j])) union(live[i].login, live[j].login);
+                }
+                const roots = {}; live.forEach(m => { (roots[find(m.login)] = roots[find(m.login)] || []).push(m); });
+                const out = [];
+                Object.keys(roots).forEach(r => {
+                    const ms = roots[r].sort((a, b) => b.viewers - a.viewers), ids = {};
+                    ms.forEach(m => Object.keys(guestLinks[m.login] || {}).forEach(id => { if (now - guestLinks[m.login][id] < EDGE_TTL) ids[id] = 1; }));
+                    const guests = Object.keys(ids).map(id => guestNames[id] || 'a guest');
+                    const confirmed = ms.some(m => sure.has(m.login)) || guests.length > 0;
+                    if (ms.length > 1 || guests.length) out.push({ members: ms, confirmed: confirmed, guests: guests });
+                });
+                return out;
+            }
+            function renderList() {
+                const groups = computeGroups(), of = new Map();
+                members.forEach(m => { m.collab = null; });
+                groups.forEach(g => g.members.forEach(m => of.set(m, g)));
+                const live = members.filter(m => m.state === 'live').sort((a, b) => b.viewers - a.viewers);
+                const nodes = [], done = new Set();
+                live.forEach(m => {
+                    const g = of.get(m);
+                    if (!g) { nodes.push(m.el); return; }
+                    if (done.has(g)) return; done.add(g);
+                    const names = g.members.map(x => x.nameEl.textContent.trim()).concat(g.guests);
+                    const label = (g.confirmed ? 'Collab' : 'Likely collab') + ' · ' + names.join(' + ');
+                    g.members.forEach(x => { x.collab = label; });
+                    const wrap = document.createElement('div'); wrap.className = 'tv-collab' + (g.confirmed ? '' : ' likely');
+                    const head = document.createElement('div'); head.className = 'tv-collab-label'; head.textContent = label;
+                    head.title = g.confirmed ? 'Streaming together (seen in Shared Chat)' : 'Looks like a collab: same game and a similar title';
+                    wrap.appendChild(head); g.members.forEach(x => wrap.appendChild(x.el)); nodes.push(wrap);
+                });
+                members.filter(m => m.state !== 'live').forEach(m => nodes.push(m.el));
+                list.innerHTML = '';
+                nodes.forEach(n => list.appendChild(n));
+            }
+            connectChat();
 
             let busy = false;
             async function refresh() {
@@ -534,50 +574,13 @@ For permission: https://x.com/ThoseTG
                 busy = true;
                 await Promise.all(members.map(check));
                 members.forEach(paint);
-                // Build collab groups by game+title (independent of viewer count)
-                const collabKeys = {};
-                members.forEach(m => {
-                    m.collab = false;
-                    if (m.state === 'live' && m.game && m.title) {
-                        const key = (m.game + '|' + m.title).trim().toLowerCase();
-                        (collabKeys[key] = collabKeys[key] || []).push(m);
-                    }
-                });
-                Object.values(collabKeys).forEach(group => {
-                    if (group.length >= 2) group.forEach(m => m.collab = true);
-                });
-                // Sort: collab groups stay together (by group max viewers), then others by viewers
-                const sorted = [...members].sort((a, b) => {
-                    const aLive = a.state === 'live' ? 1 : 0;
-                    const bLive = b.state === 'live' ? 1 : 0;
-                    if (aLive !== bLive) return bLive - aLive;
-                    if (a.collab && b.collab) {
-                        const aKey = (a.game + '|' + a.title).trim().toLowerCase();
-                        const bKey = (b.game + '|' + b.title).trim().toLowerCase();
-                        if (aKey !== bKey) {
-                            const aMax = Math.max(...collabKeys[aKey].map(x => x.viewers));
-                            const bMax = Math.max(...collabKeys[bKey].map(x => x.viewers));
-                            return bMax - aMax;
-                        }
-                        return b.viewers - a.viewers;
-                    }
-                    if (a.collab !== b.collab) return b.collab - a.collab;
-                    if (aLive) return b.viewers - a.viewers;
-                    return 0;
-                });
-                // Clear and re-append so order is forced
-                list.innerHTML = '';
-                sorted.forEach(m => list.appendChild(m.el));
-
-                // Blue collab brackets
-                drawCollabBrackets(list, sorted);
-
+                renderList();
                 const live = members.filter(m => m.state === 'live').length;
                 const known = members.some(m => m.state !== 'unknown');
                 countEl.textContent = known ? live + ' live / ' + total : String(total);
                 window.dispatchEvent(new CustomEvent('ova:live', { detail: { known: known, members: members.map(m => ({
                     login: m.login, name: m.nameEl.textContent.trim(), avatar: m.img.src, url: m.el.href,
-                    state: m.state, viewers: m.viewers, game: m.game, title: m.title })) } }));
+                    state: m.state, viewers: m.viewers, game: m.game, title: m.title, collab: m.collab || null })) } }));
                 busy = false;
             }
 
@@ -751,10 +754,11 @@ For permission: https://x.com/ThoseTG
             <div class="max-w-4xl mx-auto bg-gradient-to-br from-[#0a0a0a] to-[#0e2a1a] border border-snmCyan/30 p-10 md:p-14 text-center">
                 <h2 class="text-5xl font-black uppercase font-display">Contact</h2>
                 <p class="text-snmSteel mt-4">Join the squad. Zero toxicity. Real community. Forged in the grind.</p>
-                <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+                <div class="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-4 justify-center">
                     <a href="https://discord.gg/TQ6jATm4f2" target="_blank" class="shape-btn bg-snmCyan text-snmDeep px-8 py-4 font-bold uppercase tracking-widest">Enter Discord</a>
                     <a href="https://www.youtube.com/@O.V.A-NEXUS" target="_blank" class="shape-btn border border-white/20 px-8 py-4 font-bold uppercase tracking-widest">YouTube</a>
                     <a href="https://x.com/OVA_NEXUS" target="_blank" class="shape-btn border border-white/20 px-8 py-4 font-bold uppercase tracking-widest">Follow on X</a>
+                    <a href="OVA_Nexus_Media_Deck.pdf" download="OVA_Nexus_Media_Deck.pdf" class="shape-btn border border-white/20 px-8 py-4 font-bold uppercase tracking-widest">Media Deck</a>
                 </div>
             </div>
         </section>
