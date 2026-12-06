@@ -6,16 +6,89 @@
     <title>OVA Team Stats | Orbital Vanguard Alliance</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Anton&display=swap');
-        body { font-family: 'Inter', system-ui, sans-serif; background: #0a0a0a; color: #e5e5e5; }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Anton&family=Rajdhani:wght@600;700&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; background: #0a0a0a; color: #e5e5e5; overflow-x: hidden; }
+        .bg-anim {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(ellipse at 20% 30%, rgba(34,197,94,0.12) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 70%, rgba(34,211,238,0.08) 0%, transparent 50%),
+                        #050505;
+        }
+        .bg-anim::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(34,197,94,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34,197,94,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 20s linear infinite;
+        }
+        .bg-anim::after {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle, rgba(34,197,94,0.15) 0%, transparent 40%);
+            animation: pulseGlow 8s ease-in-out infinite;
+        }
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
         .font-display { font-family: 'Anton', 'Impact', sans-serif; letter-spacing: 1px; }
+        .font-terms { font-family: 'Rajdhani', 'Inter', sans-serif; letter-spacing: 0.5px; }
         .text-snmCyan { color: #22c55e; }
-        .bg-snmPanel { background: #111; }
-        .bg-snmDeep { background: #050505; }
+        .bg-snmPanel { background: rgba(5, 20, 15, 0.75); }
         .text-snmSteel { color: #a1a1aa; }
+        .holo-card {
+            position: relative;
+            background: rgba(5, 20, 15, 0.75);
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            box-shadow: 0 0 24px rgba(34, 197, 94, 0.15), inset 0 0 40px rgba(34, 197, 94, 0.05);
+            backdrop-filter: blur(4px);
+            overflow: hidden;
+            animation: holoIn 0.8s ease-out forwards;
+        }
+        .holo-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(34, 197, 94, 0.06) 2px,
+                rgba(34, 197, 94, 0.06) 3px
+            );
+            animation: scan 5s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .holo-card > * { position: relative; z-index: 2; }
+        @keyframes holoIn {
+            0% { opacity: 0; transform: translateY(16px); filter: blur(3px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 40px; }
+        }
+        .holo-title {
+            text-shadow: 0 0 18px rgba(34, 197, 94, 0.5);
+        }
     </style>
 </head>
 <body class="bg-[#0a0a0a] text-white">
+    <div class="bg-anim"></div>
     <nav class="bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800 sticky top-0 z-50">
         <div class="max-w-screen-2xl mx-auto px-6 py-4 flex items-center justify-between">
             <a href="index.html" class="text-2xl font-black font-display">OVA <span class="text-snmCyan">Alliance</span></a>
@@ -23,7 +96,9 @@
         </div>
     </nav>
 
-    <main class="max-w-6xl mx-auto px-6 py-14">
+    <main class="max-w-6xl mx-auto px-6 py-14 relative">
+        <h1 class="text-4xl md:text-5xl font-black uppercase font-terms tracking-tighter mb-2 holo-title">OVA Team Stats</h1>
+        <p class="text-zinc-500 text-sm mb-10">Live numbers from Twitch and YouTube</p>
         <div id="stats-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </main>
 
@@ -65,7 +140,7 @@
             const peak = tt?.max_viewers ?? null;
             const hrsStreamed = tt?.minutes_streamed != null ? (tt.minutes_streamed / 60).toFixed(1) : null;
             const hrsWatched = tt?.hours_watched ?? null;
-            return `<article class="bg-snmPanel border border-white/10 rounded-xl p-5">
+            return `<article class="holo-card rounded-xl p-5">
                 <div class="flex items-center gap-3">
                     <img src="${m.avatar}" class="w-14 h-14 rounded-full object-cover" alt="">
                     <div class="flex-1 min-w-0">
@@ -129,34 +204,54 @@
             grid.innerHTML = results.map(({m, user, yt, tt}) => card(m, user, yt, tt)).join('');
         }
 
+        async function getFollowers(login){
+            try {
+                const r = await fetch('https://decapi.me/twitch/followcount/' + encodeURIComponent(login), { cache: 'no-store' });
+                if (!r.ok) return null;
+                const t = (await r.text()).trim();
+                const n = parseInt(t.replace(/[^0-9]/g, ''), 10);
+                return isNaN(n) ? null : n;
+            } catch { return null; }
+        }
+
+        async function loadOne(m){
+            let user = cache[m.login]?.user || null;
+            let yt = cache[m.login]?.yt || null;
+            let tt = cache[m.login]?.tt || null;
+            try {
+                const r = await fetch(API + encodeURIComponent(m.login), { cache: 'no-store' });
+                if (r.ok) {
+                    const data = await r.json();
+                    const fresh = Array.isArray(data) ? data[0] : data;
+                    if (fresh && fresh.login) user = fresh;
+                }
+            } catch {}
+            // Fallback so follower count still shows if the main Twitch call fails
+            if (!user || typeof user.followers !== 'number') {
+                const followers = await getFollowers(m.login);
+                if (followers != null) user = Object.assign({}, user || {}, { login: m.login, followers });
+            }
+            try {
+                const tr = await fetch('https://twitchtracker.com/api/channels/summary/' + m.login, { cache: 'no-store' });
+                if (tr.ok) {
+                    const fresh = await tr.json();
+                    if (fresh && (fresh.avg_viewers != null || fresh.followers_total != null)) tt = fresh;
+                }
+            } catch {}
+            const freshYt = await getYtStats(m.yt);
+            if (freshYt) yt = freshYt;
+            cache[m.login] = { user, yt, tt };
+            render();
+        }
+
         async function load(){
             // Show cards immediately with whatever we already have
             render();
-            await Promise.all(TEAM.map(async m => {
-                let user = cache[m.login]?.user || null;
-                let yt = cache[m.login]?.yt || null;
-                let tt = cache[m.login]?.tt || null;
-                try {
-                    const r = await fetch(API + encodeURIComponent(m.login), { cache: 'no-store' });
-                    if (r.ok) {
-                        const data = await r.json();
-                        const fresh = Array.isArray(data) ? data[0] : data;
-                        if (fresh && fresh.login) user = fresh;
-                    }
-                } catch {}
-                try {
-                    const tr = await fetch('https://twitchtracker.com/api/channels/summary/' + m.login, { cache: 'no-store' });
-                    if (tr.ok) {
-                        const fresh = await tr.json();
-                        if (fresh && Object.keys(fresh).length) tt = fresh;
-                    }
-                } catch {}
-                const freshYt = await getYtStats(m.yt);
-                if (freshYt) yt = freshYt;
-                cache[m.login] = { user, yt, tt };
-            }));
-            // Update the cards in place once the new data is in
-            render();
+            // Space requests out so they do not all fail at once
+            for (const m of TEAM) {
+                loadOne(m);
+                await new Promise(res => setTimeout(res, 180));
+            }
         }
         load();
         setInterval(() => { if (!document.hidden) load(); }, 60000);
