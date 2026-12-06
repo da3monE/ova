@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA Team Stats | Orbital Vanguard Alliance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Anton&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; background: #0a0a0a; color: #e5e5e5; }
+        .font-display { font-family: 'Anton', 'Impact', sans-serif; letter-spacing: 1px; }
+        .text-snmCyan { color: #22c55e; }
+        .bg-snmPanel { background: #111; }
+        .bg-snmDeep { background: #050505; }
+        .text-snmSteel { color: #a1a1aa; }
+    </style>
+</head>
+<body class="bg-[#0a0a0a] text-white">
+    <nav class="bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800 sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="index.html" class="text-2xl font-black font-display">OVA <span class="text-snmCyan">Alliance</span></a>
+            <a href="index.html" class="text-sm text-snmCyan hover:text-white">← Back to Site</a>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-6 py-14">
+        <div id="stats-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </main>
+
+    <footer class="border-t border-zinc-800 py-8 px-6 text-center text-xs uppercase tracking-widest text-snmSteel">
+        © 2026 OVA · Orbital Vanguard Alliance · <a href="index.html" class="hover:text-white">Home</a>
+    </footer>
+
+    <script>
+        const TEAM = [
+            { login: 'edboy_97', name: 'Edboy_97', avatar: 'https://pbs.twimg.com/profile_images/2119339407085903872/9ZTt9j-U.jpg', yt: 'UCm4ni7gthXSdJupo6ZHcWOQ' },
+            { login: 'kirkocain', name: 'Kirkocain', avatar: 'https://pbs.twimg.com/profile_images/927937716234354688/ndbPrd4l.jpg', yt: null },
+            { login: 'globaltex', name: 'Globaltex', avatar: 'https://pbs.twimg.com/profile_images/2122419208004755456/nZ26T7yh.jpg', yt: '@globaltexofficial' },
+            { login: 'pironaxttv', name: 'pironaxttv', avatar: 'https://pbs.twimg.com/profile_images/2057539006347329536/1PndFUlQ.jpg', yt: 'UCpu0lIRRrA0UoXbGznr5tFQ' },
+            { login: 'thosetg', name: 'ThoseTG', avatar: 'https://pbs.twimg.com/profile_images/1809697428905295872/iFqv_mLh.jpg', yt: '@ThoseTG' },
+            { login: 'planoplaysgames', name: 'planoplaysgames', avatar: 'https://pbs.twimg.com/profile_images/2011923446188699648/glPhiAuQ.jpg', yt: '@PlanoPlaysGames' },
+            { login: 'husni_ow', name: 'Husni_OW', avatar: 'https://pbs.twimg.com/profile_images/1800270271980380162/CBPFb4zC.jpg', yt: null },
+            { login: 'serbrator', name: 'Ser Brator', avatar: 'https://pbs.twimg.com/profile_images/2085831188170600448/VIw-ic9v.jpg', yt: '@imbratorx' },
+            { login: 'fouresarmy', name: 'Foures', avatar: 'https://pbs.twimg.com/profile_images/1901421068558172160/VRiPW_Qf.jpg', yt: null },
+            { login: 'freshyfresh__', name: 'Freshy', avatar: 'https://pbs.twimg.com/profile_images/1979144547541069824/yKb_A-fZ.jpg', yt: '@Fr3shyFresh' },
+            { login: 'thepreparedartist', name: 'The Prepared Artist', avatar: 'https://pbs.twimg.com/profile_images/1922894760173289472/kv2Vrzam.png', yt: null },
+            { login: 'jemplfg', name: 'jemplfg', avatar: 'https://pbs.twimg.com/profile_images/1892216184424005632/d5qEaMwK.jpg', yt: '@gjempta' },
+            { login: 'jburittogaming', name: 'jburittogaming', avatar: 'https://pbs.twimg.com/profile_images/1991602686614204419/iHBCwtWE.jpg', yt: '@JBurittoGaming' },
+            { login: 'ecstaticshadow', name: 'ecstaticshadow', avatar: 'https://pbs.twimg.com/profile_images/1985799945379856387/HV6J1F17.jpg', yt: 'UC5PJ-UCOHSStyJ-D20-Z6oA' }
+        ];
+        const API = 'https://api.ivr.fi/v2/twitch/user?login=';
+        const grid = document.getElementById('stats-grid');
+        const cache = {}; // last good data per login
+
+        function fmt(n){ return n >= 1000 ? (n/1000).toFixed(1)+'K' : String(n); }
+
+        function card(m, user, yt, tt){
+            const followers = user?.followers || 0;
+            const live = user?.stream != null;
+            const viewers = live ? (user.stream.viewersCount || user.stream.viewers || 0) : 0;
+            const game = live ? ((user.stream.game && user.stream.game.displayName) || user.stream.game || '') : '';
+            const title = live ? (user.stream.title || '') : '';
+            const ytLink = m.yt ? (m.yt.startsWith('@') ? `https://youtube.com/${m.yt}` : `https://youtube.com/channel/${m.yt}`) : null;
+            const avg = tt?.avg_viewers ?? null;
+            const peak = tt?.max_viewers ?? null;
+            const hrsStreamed = tt?.minutes_streamed != null ? (tt.minutes_streamed / 60).toFixed(1) : null;
+            const hrsWatched = tt?.hours_watched ?? null;
+            return `<article class="bg-snmPanel border border-white/10 rounded-xl p-5">
+                <div class="flex items-center gap-3">
+                    <img src="${m.avatar}" class="w-14 h-14 rounded-full object-cover" alt="">
+                    <div class="flex-1 min-w-0">
+                        <div class="font-black font-display text-lg truncate">${m.name}</div>
+                        <div class="flex gap-2 mt-0.5">
+                            <a href="https://www.twitch.tv/${m.login}" target="_blank" class="text-xs text-snmCyan hover:underline">Twitch</a>
+                            ${ytLink ? `<a href="${ytLink}" target="_blank" class="text-xs text-red-400 hover:underline">YouTube</a>` : ''}
+                        </div>
+                    </div>
+                    ${live ? '<span class="text-xs font-bold text-red-500 flex items-center gap-1 shrink-0"><span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>LIVE</span>' : '<span class="text-xs text-snmSteel shrink-0">Offline</span>'}
+                </div>
+                <div class="mt-4 text-[10px] uppercase tracking-widest text-snmCyan">Twitch</div>
+                <div class="grid grid-cols-3 gap-2 mt-1">
+                    <div class="bg-black/40 rounded-lg p-2"><div class="text-[10px] uppercase text-snmSteel">Followers</div><div class="text-lg font-black text-snmCyan">${fmt(followers)}</div></div>
+                    <div class="bg-black/40 rounded-lg p-2"><div class="text-[10px] uppercase text-snmSteel">Avg Viewers</div><div class="text-lg font-black">${avg != null ? avg : '—'}</div></div>
+                    <div class="bg-black/40 rounded-lg p-2"><div class="text-[10px] uppercase text-snmSteel">Peak</div><div class="text-lg font-black">${peak != null ? peak : '—'}</div></div>
+                    <div class="bg-black/40 rounded-lg p-2"><div class="text-[10px] uppercase text-snmSteel">Hrs Streamed</div><div class="text-lg font-black">${hrsStreamed != null ? hrsStreamed : '—'}</div></div>
+                    <div class="bg-black/40 rounded-lg p-2"><div class="text-[10px] uppercase text-snmSteel">Hrs Watched</div><div class="text-lg font-black">${hrsWatched != null ? fmt(hrsWatched) : '—'}</div></div>
+                    <div class="bg-black/40 rounded-lg p-2"><div class="text-[10px] uppercase text-snmSteel">Live Now</div><div class="text-lg font-black">${live ? viewers : '—'}</div></div>
+                </div>
+                ${live ? `<div class="mt-2 text-xs"><div class="text-snmCyan">${game}</div>${title ? `<div class="text-snmSteel mt-0.5 truncate">${title}</div>` : ''}</div>` : ''}
+                <div class="mt-3 text-[10px] uppercase tracking-widest text-red-400">YouTube</div>
+                <div class="grid grid-cols-3 gap-2 mt-1">
+                    <div class="bg-black/40 rounded-lg p-2"><div class="text-[10px] uppercase text-snmSteel">Subs</div><div class="text-lg font-black text-red-400">${yt && yt.subs != null ? fmt(yt.subs) : '—'}</div></div>
+                    <div class="bg-black/40 rounded-lg p-2"><div class="text-[10px] uppercase text-snmSteel">Views</div><div class="text-lg font-black">${yt && yt.views != null ? fmt(yt.views) : '—'}</div></div>
+                    <div class="bg-black/40 rounded-lg p-2"><div class="text-[10px] uppercase text-snmSteel">Videos</div><div class="text-lg font-black">${yt && yt.videos != null ? yt.videos : '—'}</div></div>
+                </div>
+            </article>`;
+        }
+
+        async function getYtStats(yt){
+            if (!yt) return null;
+            try {
+                let id = yt;
+                if (yt.startsWith('@')) {
+                    const q = yt.slice(1);
+                    const sr = await fetch('https://api.superplaycounts.pp.ua/api/youtube-channel-counter/search/' + encodeURIComponent(q), { cache: 'no-store' });
+                    if (!sr.ok) return null;
+                    const sd = await sr.json();
+                    if (!sd.list || !sd.list[0]) return null;
+                    id = sd.list[0][2];
+                }
+                const r = await fetch('https://api.superplaycounts.pp.ua/api/youtube-channel-counter/user/' + id, { cache: 'no-store' });
+                if (!r.ok) return null;
+                const d = await r.json();
+                const counts = d.statistics && d.statistics[0] && d.statistics[0].counts;
+                if (!counts) return null;
+                const find = v => { const c = counts.find(x => x.value === v); return c ? c.count : null; };
+                return { subs: find('subscribers'), views: find('views'), videos: find('videos') };
+            } catch { return null; }
+        }
+
+        async function load(){
+            const results = await Promise.all(TEAM.map(async m => {
+                let user = cache[m.login]?.user || null;
+                let yt = cache[m.login]?.yt || null;
+                let tt = cache[m.login]?.tt || null;
+                try {
+                    const r = await fetch(API + encodeURIComponent(m.login), { cache: 'no-store' });
+                    if (r.ok) {
+                        const data = await r.json();
+                        const fresh = Array.isArray(data) ? data[0] : data;
+                        if (fresh && fresh.login) user = fresh;
+                    }
+                } catch {}
+                try {
+                    const tr = await fetch('https://twitchtracker.com/api/channels/summary/' + m.login, { cache: 'no-store' });
+                    if (tr.ok) {
+                        const fresh = await tr.json();
+                        if (fresh && Object.keys(fresh).length) tt = fresh;
+                    }
+                } catch {}
+                const freshYt = await getYtStats(m.yt);
+                if (freshYt) yt = freshYt;
+                cache[m.login] = { user, yt, tt };
+                return { m, user, yt, tt };
+            }));
+            results.sort((a,b) => (b.user?.followers||0) - (a.user?.followers||0));
+            grid.innerHTML = results.map(({m, user, yt, tt}) => card(m, user, yt, tt)).join('');
+        }
+        load();
+        setInterval(() => { if (!document.hidden) load(); }, 60000);
+    </script>
+</body>
+</html>
