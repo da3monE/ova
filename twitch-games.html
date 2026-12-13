@@ -649,12 +649,14 @@ canvas.glow-pulse {
   <div class="modal-card" style="max-width:520px; text-align:left;">
     <div class="modal-label" style="color:var(--accent); text-align:center;">HOW TO PLAY</div>
     <div style="font-size:0.9rem; line-height:1.6; color:var(--text);">
-      <p style="margin-bottom:12px;"><strong>1. Add players</strong> — Click Configure and type one name per line, or connect Twitch chat so people can join with <code>!join</code>.</p>
-      <p style="margin-bottom:12px;"><strong>2. Arm the wheel</strong> — Hit Arm Wheel to load everyone onto the wheel.</p>
-      <p style="margin-bottom:12px;"><strong>3. Spin</strong> — Click the center button to spin. The pointer picks who gets eliminated.</p>
-      <p style="margin-bottom:12px;"><strong>4. Mystery cards</strong> — Type <code>?</code> in Twitch chat to draw a card. Effects can revive, protect, double elim, and more. Rare cards are harder to get.</p>
-      <p style="margin-bottom:12px;"><strong>5. Last person standing</strong> — Keep spinning until one player remains. The streamer clicks OK, then a countdown starts. The winner must type <code>!claim</code> in chat before the timer ends, or the round resets and everyone goes back on the wheel.</p>
-      <p style="margin-bottom:4px; color:var(--text-dim); font-size:0.8rem;">Tip: Enable Auto Eliminate to keep spinning automatically. Use Ghost mode to hide names during the reveal.</p>
+      <p style="margin-bottom:12px;"><strong>1. Connect chat</strong> — Click Configure, enter your Twitch username, and turn Chat Sniffer ON so viewers can join with <code>!join</code>.</p>
+      <p style="margin-bottom:12px;"><strong>2. Add players</strong> — Type one name per line, or let chat join with <code>!join</code>.</p>
+      <p style="margin-bottom:12px;"><strong>3. Arm the wheel</strong> — Hit Arm Wheel to load everyone onto the wheel.</p>
+      <p style="margin-bottom:12px;"><strong>4. Spin</strong> — Click the center button to spin. The pointer picks who gets eliminated.</p>
+      <p style="margin-bottom:12px;"><strong>5. Mystery cards</strong> — Type <code>?</code> in Twitch chat to draw a card. Effects can revive, protect, double elim, and more. Rare cards are harder to get.</p>
+      <p style="margin-bottom:12px;"><strong>6. Last person standing</strong> — Keep spinning until one player remains. The streamer clicks OK, then a countdown starts. The winner must type <code>!claim</code> in chat before the timer ends, or the round resets and everyone goes back on the wheel.</p>
+      <p style="margin-bottom:8px; color:var(--text-dim); font-size:0.8rem;">Tip: Enable Auto Eliminate to keep spinning automatically. Use Ghost mode to hide names during the reveal.</p>
+      <p style="text-align:center; color:var(--text-dim); font-size:0.75rem; margin-top:8px;">Created by ThoseTG</p>
     </div>
     <button class="modal-btn" id="howto-close" style="margin-top:16px; width:100%;">GOT IT</button>
   </div>
@@ -1743,5 +1745,23 @@ if (howtoBtn && howtoModal) {
 updatePanels();
 drawWheel();
 </script>
+
+<script>
+// Basic source deterrents (does not truly hide code — browsers always download it)
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+    if (
+        (e.ctrlKey || e.metaKey) && (
+            e.key === 'u' || e.key === 'U' ||
+            e.key === 's' || e.key === 'S' ||
+            (e.shiftKey && (e.key === 'i' || e.key === 'I' || e.key === 'j' || e.key === 'J' || e.key === 'c' || e.key === 'C'))
+        ) ||
+        e.key === 'F12'
+    ) {
+        e.preventDefault();
+    }
+});
+</script>
+
 </body>
 </html>
