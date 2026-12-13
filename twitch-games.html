@@ -1366,27 +1366,37 @@ async function addViewerToWheel(username, color = null) {
   // Check if eliminated - don't allow rejoin (prevents duplicates)
   if (eliminated.some(e => e.name.toLowerCase() === clean.toLowerCase())) return;
 
-  // Try to get avatar
-  let avatar = null;
-  try {
-    const res = await fetch(`https://decapi.me/twitch/avatar/${clean}`);
-    if (res.ok) {
-      const url = (await res.text()).trim();
-      if (url.startsWith('http')) avatar = url;
-    }
-  } catch (e) {}
-
   // Use Twitch color if available, otherwise generate one from the name
   const finalColor = (color && color.startsWith('#')) ? color : getColorFromName(clean);
 
-  entries.push({ name: clean, avatar, color: finalColor });
+  // Add immediately so there's no delay
+  const entry = { name: clean, avatar: null, color: finalColor };
+  entries.push(entry);
   updatePanels();
   drawWheel();
   pulseGlow();
 
-  // Also update the textarea so it stays in sync
-  const line = avatar ? `${clean}, ${avatar}` : clean;
-  namesInput.value = namesInput.value.trim() ? namesInput.value.trim() + '\n' + line : line;
+  // Sync textarea right away
+  namesInput.value = namesInput.value.trim() ? namesInput.value.trim() + '\n' + clean : clean;
+
+  // Fetch avatar in the background and update when it arrives
+  try {
+    const res = await fetch(`https://decapi.me/twitch/avatar/${clean}`);
+    if (res.ok) {
+      const url = (await res.text()).trim();
+      if (url.startsWith('http')) {
+        entry.avatar = url;
+        updatePanels();
+        // Update the line in the textarea if it's still just the name
+        const lines = namesInput.value.split('\n');
+        const idx = lines.findIndex(l => l.trim().toLowerCase() === clean.toLowerCase());
+        if (idx !== -1 && !lines[idx].includes(',')) {
+          lines[idx] = `${clean}, ${url}`;
+          namesInput.value = lines.join('\n');
+        }
+      }
+    }
+  } catch (e) {}
 }
 
 chatToggle.onclick = () => {
