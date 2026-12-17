@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indie Hub | Orbital Vanguard Alliance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Anton&family=Rajdhani:wght@600;700&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; background: #0a0a0a; color: #e5e5e5; overflow-x: hidden; }
+        .bg-anim {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(ellipse at 20% 30%, rgba(34,197,94,0.12) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 70%, rgba(34,211,238,0.08) 0%, transparent 50%),
+                        #050505;
+        }
+        .bg-anim::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(34,197,94,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34,197,94,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 20s linear infinite;
+        }
+        .bg-anim::after {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle, rgba(34,197,94,0.15) 0%, transparent 40%);
+            animation: pulseGlow 8s ease-in-out infinite;
+        }
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+        .font-display { font-family: 'Anton', 'Impact', sans-serif; letter-spacing: 1px; }
+        .font-terms { font-family: 'Rajdhani', 'Inter', sans-serif; letter-spacing: 0.5px; }
+        .text-snmCyan { color: #22c55e; }
+        .bg-snmPanel { background: rgba(5, 20, 15, 0.75); }
+        .text-snmSteel { color: #a1a1aa; }
+        .holo-card {
+            position: relative;
+            background: rgba(5, 20, 15, 0.75);
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            box-shadow: 0 0 24px rgba(34, 197, 94, 0.15), inset 0 0 40px rgba(34, 197, 94, 0.05);
+            backdrop-filter: blur(4px);
+            overflow: hidden;
+            animation: holoIn 0.8s ease-out forwards;
+        }
+        .holo-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(34, 197, 94, 0.06) 2px,
+                rgba(34, 197, 94, 0.06) 3px
+            );
+            animation: scan 5s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .holo-card > * { position: relative; z-index: 2; }
+        @keyframes holoIn {
+            0% { opacity: 0; transform: translateY(16px); filter: blur(3px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 40px; }
+        }
+        .holo-title { text-shadow: 0 0 18px rgba(34, 197, 94, 0.5); }
+
+        /* Partner card pieces */
+        .video-frame { position: relative; aspect-ratio: 16 / 9; background: #000; }
+        .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .btn-primary {
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #22c55e; color: #0a0a0a; font-weight: 800;
+            padding: 0.75rem 1.5rem; font-size: 0.9rem;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            transition: background 0.15s;
+        }
+        .btn-primary:hover { background: #bbf7d0; }
+        .btn-link {
+            display: inline-flex; align-items: center;
+            border: 1px solid rgba(34, 197, 94, 0.35); color: #d4d4d8;
+            padding: 0.4rem 0.85rem; font-size: 0.8rem; font-weight: 600;
+            transition: border-color 0.15s, color 0.15s;
+        }
+        .btn-link:hover { border-color: #22c55e; color: #fff; }
+        a:focus-visible, iframe:focus-visible { outline: 2px solid #bbf7d0; outline-offset: 3px; }
+        @media (prefers-reduced-motion: reduce) {
+            .bg-anim::before, .bg-anim::after, .holo-card, .holo-card::before { animation: none; }
+        }
+    </style>
+</head>
+<body class="bg-[#0a0a0a] text-white">
+    <div class="bg-anim"></div>
+    <nav class="bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800 sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="index.html" class="text-2xl font-black font-display">OVA <span class="text-snmCyan">Alliance</span></a>
+            <a href="index.html" class="text-sm text-snmCyan hover:text-white">← Back to Site</a>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-6 py-14 relative">
+        <h1 class="text-4xl md:text-5xl font-black uppercase font-terms tracking-tighter mb-2 holo-title">Indie Hub</h1>
+        <p class="text-zinc-500 text-sm mb-10">Indie games and studios we work with</p>
+        <div id="partners" class="space-y-8"></div>
+    </main>
+
+    <footer class="border-t border-zinc-800 py-8 px-6 text-center text-xs uppercase tracking-widest text-snmSteel">
+        © 2026 OVA · Orbital Vanguard Alliance · <a href="index.html" class="hover:text-white">Home</a>
+    </footer>
+
+    <script>
+        // To add a partner, copy one block below and change the details.
+        // trailer = the YouTube video ID (the part after v= in the video link). Leave it out for no video.
+        const PARTNERS = [
+            {
+                name: 'Driving Rogue',
+                tagline: 'Arcade roguelite racer',
+                trailer: 'CT18Kz8ifqc',
+                about: 'Drift through traffic, chain near-misses, and keep your combo alive. After each run, pick modifier cards and build your car up for a longer streak. Play solo or in online co-op.',
+                details: [
+                    ['Developer', 'Gravity Works'],
+                    ['Publisher', 'Gravity Works, Cosmic Shift Studios'],
+                    ['Released', 'September 17, 2026']
+                ],
+                primary: { label: 'Get it on Steam', url: 'https://store.steampowered.com/app/3088700/Driving_Rogue/' },
+                links: [
+                    ['X', 'https://x.com/DrivingRogue'],
+                    ['YouTube', 'https://www.youtube.com/channel/UCeNqZiPyp9iFitNvs9hA6KQ'],
+                    ['Discord', 'https://discord.gg/VRzuSzPAP4'],
+                    ['Instagram', 'https://www.instagram.com/driving.rogue/'],
+                    ['TikTok', 'https://www.tiktok.com/@driving.rogue'],
+                    ['Facebook', 'https://www.facebook.com/profile.php?id=61585275410209']
+                ]
+            }
+        ];
+
+        const root = document.getElementById('partners');
+
+        function card(p) {
+            const video = p.trailer
+                ? `<div class="video-frame">
+                        <iframe src="https://www.youtube.com/embed/${p.trailer}?rel=0"
+                            title="${p.name} trailer" loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                   </div>`
+                : '';
+            const details = (p.details || []).map(([k, v]) =>
+                `<div class="flex gap-3 text-sm"><dt class="w-24 shrink-0 text-snmSteel">${k}</dt><dd class="text-zinc-200">${v}</dd></div>`
+            ).join('');
+            const links = (p.links || []).map(([label, url]) =>
+                `<a class="btn-link" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`
+            ).join('');
+            const primary = p.primary
+                ? `<a class="btn-primary" href="${p.primary.url}" target="_blank" rel="noopener noreferrer">${p.primary.label}</a>`
+                : '';
+            return `
+                <article class="holo-card rounded-lg">
+                    <div class="grid lg:grid-cols-5">
+                        <div class="lg:col-span-3 bg-black">${video}</div>
+                        <div class="lg:col-span-2 p-6 md:p-8 flex flex-col gap-5">
+                            <div>
+                                <h2 class="text-3xl font-black uppercase font-terms holo-title">${p.name}</h2>
+                                <p class="text-snmCyan text-sm font-semibold mt-1">${p.tagline || ''}</p>
+                            </div>
+                            <p class="text-zinc-300 leading-relaxed max-w-prose">${p.about || ''}</p>
+                            <dl class="space-y-2">${details}</dl>
+                            <div class="flex flex-wrap gap-2 mt-auto pt-2">${primary}</div>
+                            <div class="flex flex-wrap gap-2">${links}</div>
+                        </div>
+                    </div>
+                </article>`;
+        }
+
+        root.innerHTML = PARTNERS.length
+            ? PARTNERS.map(card).join('')
+            : '<p class="text-zinc-500">No partners listed yet.</p>';
+    </script>
+</body>
+</html>
